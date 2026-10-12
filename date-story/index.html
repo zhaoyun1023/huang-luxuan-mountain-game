@@ -3,218 +3,232 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#f6b8a5">
-  <meta name="description" content="赵云和黄露漩的互动约会故事小游戏。">
-  <title>今天，和你一起</title>
+  <meta name="theme-color" content="#ed9d8d">
+  <meta name="description" content="赵云和黄露漩的成都约会日记——原创互动剧情小游戏">
+  <title>今天，和你一起｜约会日记</title>
   <style>
-    :root{--ink:#433735;--muted:#786a67;--cream:#fffaf3;--pink:#e87573;--pink2:#f6b8a5;--gold:#e9b85b;--green:#59796e}
+    :root{--ink:#403432;--soft:#786965;--paper:#fffaf3;--pink:#df6f70;--peach:#f1aa94;--green:#537a70;--gold:#dfad4f}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#efd9ca;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
-    button{font:inherit}
-    #game{position:relative;width:100%;height:100%;max-width:520px;margin:auto;overflow:hidden;background:#f6d8ca;box-shadow:0 0 50px #6e514744}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#ead7c9;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+    button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+    #game{position:relative;width:100%;height:100%;max-width:540px;margin:auto;overflow:hidden;background:#f2c6b3;box-shadow:0 0 55px #5a403a45}
     canvas{position:absolute;inset:0;width:100%;height:100%}
-    #topbar{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:3;opacity:0;transition:.35s}
-    #topbar.show{opacity:1}
-    .pill{padding:8px 13px;border-radius:18px;background:#fffaf0dd;box-shadow:0 5px 18px #704c3b18;font-size:12px;font-weight:700;backdrop-filter:blur(8px)}
-    #bond{color:#c95559}
-    #storyPanel{position:absolute;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:4;background:#fffaf3f2;border:1px solid #fff;border-radius:24px;padding:20px 18px 16px;box-shadow:0 16px 45px #59372e35;transform:translateY(130%);transition:transform .42s cubic-bezier(.2,.85,.3,1);backdrop-filter:blur(13px)}
-    #storyPanel.show{transform:translateY(0)}
-    #speaker{display:inline-block;padding:5px 12px;margin-bottom:10px;border-radius:12px;background:#f5d3c9;color:#9f4f4f;font-size:12px;font-weight:800}
-    #storyText{min-height:48px;margin:0 0 16px;font-size:16px;line-height:1.75;font-weight:520}
-    #choices{display:grid;gap:9px}
-    .choice{width:100%;border:0;border-radius:16px;padding:13px 14px;text-align:left;background:#f3e9de;color:var(--ink);font-size:14px;line-height:1.4;box-shadow:inset 0 0 0 1px #ead9ca;transition:.12s}
-    .choice:active{transform:scale(.98);background:#efd8cf}
-    .choice b{color:#bd5b5e;margin-right:6px}
-    .continue{background:var(--pink);color:#fff;text-align:center;font-weight:800;box-shadow:none}
-    .screen{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px;text-align:center;background:linear-gradient(155deg,#f7c7b6,#f6e1ca 55%,#aec9bd);transition:opacity .45s,visibility .45s}
-    .screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
-    .eyebrow{font-size:12px;letter-spacing:4px;color:#8d6058;font-weight:800;margin-bottom:12px}
-    h1{font-size:39px;line-height:1.2;margin:0;color:#4c3a38;text-shadow:0 3px #fff6ea80}
-    .subtitle{font-size:15px;line-height:1.8;color:#765f5b;margin:15px 0 28px}
-    .primary{border:0;border-radius:28px;padding:15px 42px;background:var(--pink);color:white;font-size:17px;font-weight:800;box-shadow:0 10px 24px #b55a5845}
-    .primary:active{transform:translateY(2px)}
-    .tiny{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));font-size:10px;color:#7f6b6588}
-    #endScreen{background:linear-gradient(160deg,#263d49,#d78271 62%,#f4c873);color:#fff}
-    #endScreen h1{color:#fff;text-shadow:0 3px 16px #36201e88;font-size:35px}
-    #endScreen .subtitle{color:#fff9;max-width:330px}
-    #endingCard{width:min(360px,100%);padding:22px;margin:18px 0 22px;border-radius:23px;background:#fff2;border:1px solid #fff5;backdrop-filter:blur(10px)}
-    #endingTitle{font-weight:900;font-size:19px;margin-bottom:8px}
-    #endingText{font-size:14px;line-height:1.8;color:#fffd}
-    .endButtons{display:flex;gap:10px}
-    .endButtons button{border:1px solid #fff8;border-radius:22px;padding:12px 21px;background:#fff2;color:#fff;font-weight:750}
-    #toast{position:absolute;z-index:12;top:88px;left:50%;transform:translate(-50%,-20px);padding:9px 15px;border-radius:18px;background:#473937df;color:#fff;font-size:12px;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
-    #toast.show{opacity:1;transform:translate(-50%,0)}
-    @media (max-height:650px){h1{font-size:32px}.subtitle{margin:10px 0 20px}#storyPanel{padding:15px 15px 12px}#storyText{font-size:14px;line-height:1.55;margin-bottom:11px}.choice{padding:10px 12px}}
+    #topbar{position:absolute;z-index:4;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:center;gap:6px;opacity:0;transform:translateY(-8px);transition:.3s}
+    #topbar.show{opacity:1;transform:none}.pill{min-width:0;padding:7px 10px;border-radius:16px;background:#fffaf0e8;box-shadow:0 5px 18px #6d4b3e22;font-size:11px;font-weight:800;white-space:nowrap;backdrop-filter:blur(9px)}
+    #chapter{flex:1;overflow:hidden;text-overflow:ellipsis}.stat{color:#a14f53}.iconBtn{border:0;background:#fffaf0e8;color:#6c5550}
+    #progress{position:absolute;z-index:3;top:max(50px,calc(env(safe-area-inset-top) + 40px));left:16px;right:16px;height:3px;background:#ffffff55;border-radius:4px;overflow:hidden;opacity:0;transition:.3s}
+    #progress.show{opacity:1}#progressFill{height:100%;width:0;background:#fff;transition:.5s}
+    #storyPanel{position:absolute;z-index:5;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:18px 17px 15px;border:1px solid #fff;border-radius:23px;background:#fffaf3f3;box-shadow:0 16px 45px #54342e38;backdrop-filter:blur(14px);transform:translateY(130%);transition:transform .4s cubic-bezier(.2,.85,.3,1)}
+    #storyPanel.show{transform:none}#speaker{display:inline-block;margin-bottom:9px;padding:5px 11px;border-radius:11px;background:#f4d4ca;color:#994d50;font-size:12px;font-weight:900}
+    #storyText{min-height:48px;margin:0 0 14px;font-size:15px;line-height:1.72;font-weight:540}#choices{display:grid;gap:8px;max-height:36vh;overflow:auto;padding:1px}
+    .choice{width:100%;border:0;border-radius:15px;padding:12px 13px;text-align:left;background:#f1e7db;color:var(--ink);font-size:13px;line-height:1.45;box-shadow:inset 0 0 0 1px #e8d6c8;transition:.12s}.choice:active{transform:scale(.985);background:#ecd5cd}.choice b{margin-right:6px;color:#b6555a}.continue{background:var(--pink);color:#fff;text-align:center;font-weight:850;box-shadow:none}
+    .screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;background:linear-gradient(155deg,#f4b9a5,#f5ddc4 54%,#a9c8bc);transition:opacity .4s,visibility .4s}.screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+    .eyebrow{margin-bottom:10px;color:#885b55;font-size:11px;font-weight:900;letter-spacing:3px}h1{margin:0;color:#483735;font-size:38px;line-height:1.18;text-shadow:0 3px #fff6e980}.subtitle{margin:14px 0 23px;color:#705a56;font-size:14px;line-height:1.75}.primary{border:0;border-radius:27px;padding:14px 37px;background:var(--pink);color:#fff;font-size:16px;font-weight:900;box-shadow:0 10px 24px #a94b4b45}.secondary{margin-top:10px;border:1px solid #9a665c55;border-radius:22px;padding:10px 25px;background:#fff6;color:#775750;font-weight:800}.tiny{position:absolute;bottom:max(13px,env(safe-area-inset-bottom));padding:0 15px;color:#705d5988;font-size:10px;line-height:1.5}
+    #miniScreen{z-index:12;background:#2d4849ee;color:#fff;backdrop-filter:blur(12px)}#miniTitle{color:#fff;font-size:27px}.miniHelp{max-width:330px;margin:11px 0 20px;color:#fffd;font-size:13px;line-height:1.65}#miniArea{position:relative;width:min(360px,90vw);height:245px;border:1px solid #fff5;border-radius:24px;background:#fff1;overflow:hidden;box-shadow:0 18px 50px #172b2d55}
+    #miniButton{margin-top:18px}.meter{position:absolute;left:28px;right:28px;top:105px;height:22px;border-radius:14px;background:#172c31aa;overflow:hidden}.target{position:absolute;left:42%;width:18%;height:100%;background:#65d4a4aa}.needle{position:absolute;top:-6px;width:5px;height:34px;border-radius:3px;background:#ffd76c;box-shadow:0 0 10px #ffe18a}.miniScore{position:absolute;top:19px;left:0;right:0;font-weight:900}.dogTarget{position:absolute;width:66px;height:66px;border:0;border-radius:50%;background:#262524;color:#fff;font-size:31px;box-shadow:0 8px 17px #14232666}.dogTarget.good{background:#e5aa4e}.dogTarget.bad{background:#7296a0}.focusRing{position:absolute;left:50%;top:54%;width:130px;height:130px;border:6px solid #ffd86f;border-radius:50%;transform:translate(-50%,-50%)}.focusTarget{position:absolute;left:50%;top:54%;width:62px;height:62px;border:3px dashed #fff;border-radius:50%;transform:translate(-50%,-50%)}
+    #album{position:absolute;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#2d3739bb;backdrop-filter:blur(10px);transition:.25s}#album.hidden{opacity:0;visibility:hidden;pointer-events:none}.albumCard{width:min(420px,100%);max-height:80vh;overflow:auto;padding:23px;border-radius:24px;background:var(--paper);box-shadow:0 25px 70px #1e222477;text-align:left}.albumHead{display:flex;align-items:center;justify-content:space-between}.albumHead h2{margin:0;font-size:22px}.close{border:0;border-radius:50%;width:34px;height:34px;background:#eee1d6;color:#6c5550;font-weight:900}.albumGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}.memory{min-height:70px;padding:12px;border-radius:14px;background:#f1e4d7;color:#68544f;font-size:12px;line-height:1.45}.memory.locked{filter:grayscale(1);opacity:.45}.memory strong{display:block;margin-bottom:3px;color:#a45052}
+    #endScreen{background:linear-gradient(160deg,#263d49,#c96f67 62%,#e6b85f);color:#fff}#endScreen h1{color:#fff;font-size:33px;text-shadow:0 3px 16px #34201f88}#endingCard{width:min(380px,100%);margin:15px 0 18px;padding:20px;border:1px solid #fff5;border-radius:22px;background:#fff2;backdrop-filter:blur(10px)}#endingTitle{margin-bottom:7px;font-size:18px;font-weight:900}#endingText{color:#fffd;font-size:13px;line-height:1.75}#endStats{margin-top:11px;color:#ffe3b8;font-size:11px}.endButtons{display:flex;gap:8px}.endButtons button{border:1px solid #fff8;border-radius:22px;padding:11px 18px;background:#fff2;color:#fff;font-weight:800}
+    #toast{position:absolute;z-index:30;top:77px;left:50%;max-width:85%;padding:8px 14px;border-radius:18px;background:#3e3332e8;color:#fff;font-size:11px;white-space:nowrap;opacity:0;transform:translate(-50%,-15px);transition:.25s;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-height:680px){h1{font-size:32px}.subtitle{margin:9px 0 17px}#storyPanel{padding:14px 14px 12px}#storyText{min-height:38px;margin-bottom:10px;font-size:13px;line-height:1.55}.choice{padding:9px 11px}.miniHelp{margin:8px 0 12px}#miniArea{height:190px}.meter{top:80px}}
   </style>
 </head>
 <body>
 <main id="game">
-  <canvas id="scene"></canvas>
+  <canvas id="scene" aria-label="约会场景"></canvas>
   <div id="topbar">
-    <div class="pill" id="chapter">第一站 · 午后咖啡</div>
-    <div class="pill" id="bond">♥ 默契 50</div>
+    <div class="pill" id="chapter">序章 · 两边的日常</div>
+    <div class="pill stat" id="bond">♥ 55</div>
+    <div class="pill stat" id="mood">☀ 70</div>
+    <button class="pill iconBtn" id="albumBtn" aria-label="打开回忆册">▦</button>
   </div>
-
+  <div id="progress"><div id="progressFill"></div></div>
   <section id="storyPanel">
-    <div id="speaker">旁白</div>
-    <p id="storyText"></p>
-    <div id="choices"></div>
+    <div id="speaker">旁白</div><p id="storyText"></p><div id="choices"></div>
   </section>
 
   <section class="screen" id="startScreen">
-    <div class="eyebrow">一个关于相遇与心动的故事</div>
+    <div class="eyebrow">成都约会日记 · 长篇互动版</div>
     <h1>今天，和你一起</h1>
-    <p class="subtitle">赵云 × 黄露漩<br>这一次，约会由你来选择。</p>
-    <button class="primary" id="startBtn">赴约</button>
-    <div class="tiny">原创互动剧情小游戏 · 建议开启声音</div>
+    <p class="subtitle">黄露漩 × 赵云<br>工作、实验、黑柴犬，还有偶尔的小脾气。<br>这一次，由你把普通日子过成值得收藏的故事。</p>
+    <button class="primary" id="startBtn">开始第一周</button>
+    <button class="secondary" id="continueBtn" hidden>继续上次故事</button>
+    <div class="tiny">原创虚构互动故事 · 请勿代入具体隐私信息<br>游玩约 10–15 分钟，建议使用手机竖屏</div>
+  </section>
+
+  <section class="screen hidden" id="miniScreen">
+    <div class="eyebrow" style="color:#bde2d5">约会挑战</div><h1 id="miniTitle">实验校准</h1>
+    <p class="miniHelp" id="miniHelp"></p><div id="miniArea"></div>
+    <button class="primary" id="miniButton">开始</button>
+  </section>
+
+  <section id="album" class="hidden">
+    <div class="albumCard"><div class="albumHead"><h2>两个人的回忆册</h2><button class="close" id="albumClose">×</button></div><div class="albumGrid" id="albumGrid"></div></div>
   </section>
 
   <section class="screen hidden" id="endScreen">
-    <div class="eyebrow" style="color:#ffe7ce">约会日记 · 完成</div>
-    <h1 id="endHeadline">今晚的风很温柔</h1>
-    <div id="endingCard">
-      <div id="endingTitle"></div>
-      <div id="endingText"></div>
-    </div>
-    <div class="endButtons">
-      <button id="replayBtn">再约一次</button>
-      <button id="shareBtn">分享故事</button>
-    </div>
+    <div class="eyebrow" style="color:#ffe2c4">第一个月 · 完成</div><h1 id="endHeadline">普通日子也会发光</h1>
+    <div id="endingCard"><div id="endingTitle"></div><div id="endingText"></div><div id="endStats"></div></div>
+    <div class="endButtons"><button id="replayBtn">重新开始</button><button id="shareBtn">分享故事</button></div>
   </section>
   <div id="toast"></div>
 </main>
 
 <script>
 (() => {
-  const canvas = document.getElementById('scene');
-  const ctx = canvas.getContext('2d');
-  const panel = document.getElementById('storyPanel');
-  const speakerEl = document.getElementById('speaker');
-  const textEl = document.getElementById('storyText');
-  const choicesEl = document.getElementById('choices');
-  const topbar = document.getElementById('topbar');
-  const chapterEl = document.getElementById('chapter');
-  const bondEl = document.getElementById('bond');
-  const startScreen = document.getElementById('startScreen');
-  const endScreen = document.getElementById('endScreen');
-  const toast = document.getElementById('toast');
-  let W=0,H=0,dpr=1,time=0,bond=50,current='intro',locked=false,petals=[];
-
-  const scenes = {
-    intro:{place:'cafe',chapter:'第一站 · 午后咖啡',speaker:'旁白',text:'周六下午，赵云提前二十分钟到了咖啡馆。黄露漩推门进来时，他手里的菜单已经被翻了第七遍。',choices:[
-      ['A','笑着说：“我也刚到。”',4,'cafe1','她看了一眼桌上早已不冒热气的水，忍住笑：“真的吗？”'],
-      ['B','把准备好的小花递给她',8,'cafe1','那是一朵路边小花。黄露漩接过来：“今天的第一份惊喜，我收下啦。”'],
-      ['C','紧张得差点碰倒杯子',2,'cafe1','黄露漩扶住杯子，笑得眼睛弯弯：“看来你比我还期待。”']
-    ]},
-    cafe1:{place:'cafe',chapter:'第一站 · 午后咖啡',speaker:'黄露漩',text:'“今天去哪里？你不会只计划了喝咖啡吧？”',choices:[
-      ['A','去江边散步，看晚霞',7,'river','“好啊，今天的云看起来很会配合。”'],
-      ['B','先去夜市，把每样小吃分一半',9,'market','“这个计划很专业，尤其是分一半那句。”'],
-      ['C','没有计划，跟着你走',3,'river','“那你可要跟紧，我方向感不一定比你好。”']
-    ]},
-    river:{place:'river',chapter:'第二站 · 江边晚风',speaker:'旁白',text:'江风吹乱黄露漩的头发。刚走到桥边，细雨突然落了下来，而赵云只带了一把不太大的伞。',choices:[
-      ['A','把伞往她那边倾斜',9,'river2','走了很久，赵云的半边肩膀湿透了。黄露漩悄悄把伞推回中间。'],
-      ['B','两个人一起跑向屋檐',7,'river2','两人踩过一路水花，到屋檐下还在笑，像完成了一场临时比赛。'],
-      ['C','说：“雨不大，再走一会儿？”',4,'river2','黄露漩伸手接住雨滴：“可以，但感冒的人要请另一位喝热汤。”']
-    ]},
-    river2:{place:'river',chapter:'第二站 · 江边晚风',speaker:'赵云',text:'“其实……今天约你出来，我练习了很多遍开场白。”',choices:[
-      ['A','黄露漩：“刚才碰杯子那段也练了？”',7,'market','赵云愣了一下，两个人同时笑出声。'],
-      ['B','黄露漩：“不用练，做你自己就好。”',10,'market','雨声很轻，但这句话赵云听得特别清楚。'],
-      ['C','黄露漩：“那现在正式说一次？”',8,'market','赵云认真站好：“黄露漩，今天见到你，我很开心。”']
-    ]},
-    market:{place:'market',chapter:'第三站 · 灯火夜市',speaker:'旁白',text:'夜市亮起一串串灯。套圈摊前，老板说最后一只小熊很难套中。',choices:[
-      ['A','赵云挑战十个圈',6,'market2','前九个全部落空，第十个圈摇摇晃晃，居然套中了小熊。'],
-      ['B','两个人轮流投，合作挑战',10,'market2','黄露漩负责判断，赵云负责出手。第五个圈就稳稳落下。'],
-      ['C','不套了，去买两串糖葫芦',5,'market2','“小熊不能吃，糖葫芦可以。”这个理由成功说服了两个人。']
-    ]},
-    market2:{place:'market',chapter:'第三站 · 灯火夜市',speaker:'黄露漩',text:'“如果今天只能留下一张照片，你想在哪里拍？”',choices:[
-      ['A','灯火最热闹的街口',6,'hill','照片里人群模糊，只有他们笑得很清楚。'],
-      ['B','安静的江边长椅',8,'hill','相机定时的十秒里，两个人都偷偷整理了三次头发。'],
-      ['C','等到了山顶再拍',10,'hill','“好，那今天最后一站，就去看整座城的灯。”']
-    ]},
-    hill:{place:'hill',chapter:'最后一站 · 山顶夜色',speaker:'旁白',text:'山顶的风比想象中凉。城市在脚下闪烁，约会也快走到结尾。赵云想说点什么。',choices:[
-      ['A','“今天很开心，下次还一起吗？”',10,'ending','黄露漩点点头：“下次的路线，换我来计划。”'],
-      ['B','“以后每个好天气，都想告诉你。”',9,'ending','黄露漩望向远处的灯：“那坏天气呢？”赵云说：“也告诉你。”'],
-      ['C','什么都没说，只把外套递给她',7,'ending','黄露漩接过外套：“有些话，好像不用急着说完。”']
-    ]}
+  'use strict';
+  const $=id=>document.getElementById(id), canvas=$('scene'), ctx=canvas.getContext('2d');
+  const panel=$('storyPanel'), speakerEl=$('speaker'), textEl=$('storyText'), choicesEl=$('choices');
+  const topbar=$('topbar'), startScreen=$('startScreen'), endScreen=$('endScreen'), miniScreen=$('miniScreen');
+  const SAVE='date-story-long-v1';
+  const memories=[
+    ['office','下班前的灯','忙完一份租赁台账，也记得给彼此留时间。'],
+    ['lab','实验室搭档','一起完成了信号校准。'],['campus','校园晚风','迟到之后，还是认真走完了校园。'],
+    ['dog','黑柴散步队','小黑批准了今天的约会。'],['lake','兴隆湖合影','风把三个人的影子吹得很长。'],
+    ['book','书店交换页','他们给对方挑了一本书。'],['greenway','绿道并肩','不用说话也不会尴尬的一段路。'],
+    ['tea','人民公园盖碗茶','学会把着急的话慢慢说。'],['hotpot','同一口锅','一半清淡，一半热烈。'],
+    ['photo','最佳合照','快门落下时，两个人都在笑。'],['rain','雨夜接驾','不是顺路，是专程。'],['promise','下一次清单','故事没有结束，只是多了一张计划表。']
+  ];
+  const S={bond:55,mood:70,current:'office',mem:new Set(),visited:new Set(),campus:new Set(),step:0,locked:false,flags:{}};
+  const totalSteps=24;
+  const C=(label,text,next,opt={})=>({label,text,next,...opt});
+  const scenes={
+    office:{place:'office',chapter:'序章 · 两边的日常',speaker:'旁白',text:'周五傍晚，黄露漩还在四川交投的办公室核对国有房屋租赁台账。作为主管，她把合同、租金和待办逐项确认，最后一格打上勾时，窗外已经亮起晚霞。',choices:[
+      C('A','先把最后一处数字复核完，再准时下班','lab',{bond:3,mood:3,memory:'office',reply:'工作不只是忙完，更要做稳。她合上文件夹，给赵云发去一句：“我准备出发啦。”'}),
+      C('B','把明早的待办也列好，免得约会时惦记','lab',{bond:4,mood:2,memory:'office',reply:'清单整整齐齐躺在桌面上。她锁好柜子，终于可以把注意力留给今晚。'}),
+      C('C','一边催赵云回复，一边匆忙收尾','lab',{bond:0,mood:-4,reply:'消息没有立刻跳出来。她提醒自己：忙的时候，彼此都需要一点耐心。'})]},
+    lab:{place:'lab',chapter:'序章 · 两边的日常',speaker:'旁白',text:'与此同时，四川大学电子信息工程的实验室里，赵云盯着工位上的曲线。最后一组实验迟迟不稳定，而约好的时间已经越来越近。',choices:[
+      C('A','先发消息说明情况，再做最后一次校准','labGame',{bond:5,mood:3,reply:'“我可能晚十分钟，但不会让你不知道我在哪。”消息发送成功，他深吸一口气，准备校准设备。'}),
+      C('B','觉得马上就好，做完再说','labGame',{bond:-1,mood:-6,flag:['silentLate',true],reply:'一分钟变成十分钟。屏幕上的波形稳定了，手机上却多了三条未读消息。'}),
+      C('C','直接关掉实验去见她','labGame',{bond:1,mood:1,reply:'他走到门口又停住：重要的数据也需要好好收尾。于是他保存记录，并说清楚自己的预计时间。'})]},
+    labGame:{place:'lab',chapter:'第一章 · 实验室倒计时',speaker:'赵云',text:'“再帮我盯一次波形吧。指针进入绿色区时按下采样，三次机会，成功两次就算完成。”',choices:[C('▶','开始实验校准','drive',{game:'lab'})]},
+    drive:{place:'road',chapter:'第一章 · 奔向彼此',speaker:'旁白',text:'黄露漩开车来到学校。手机安静地放在支架上，所有消息都等车辆停稳后再看。她停好车，牵着装在车后座安全箱里的黑柴“小黑”下车。',choices:[
+      C('A','先发一句“我停好车了”，再慢慢走过去','late',{bond:3,mood:2,reply:'安全抵达比什么都重要。小黑甩甩尾巴，像是今晚的领队。'}),
+      C('B','拍一张停车场的晚霞给赵云','late',{bond:4,mood:3,reply:'照片里没有催促，只有一句：“晚霞替我先到。”'}),
+      C('C','因为等得着急，一下车就连续打电话','late',{bond:0,mood:-5,reply:'铃声响到第二遍，赵云才匆匆接起。她的不高兴，也终于有了出口。'})]},
+    late:{place:'campus',chapter:'第二章 · 迟到的十分钟',speaker:'黄露漩',text:s=>s.flags.silentLate?'“你实验忙我能理解，可是你一句消息也没有。我不是生气你迟到，是生气我只能猜。”':'赵云比约定时间晚了十分钟。黄露漩抱着手臂：“我知道实验重要，但等人的十分钟也很长。”',choices:[
+      C('A','赵云认真道歉，并说明以后提前报备','repair',{bond:7,mood:10,reply:'“这次是我安排得不好。下次即使只有一句话，我也会先告诉你。”她的肩膀慢慢放松下来。'}),
+      C('B','解释实验不能停，让她别计较','repair',{bond:-8,mood:-15,flag:['badApology',true],reply:'“我不是让你停实验。”她转过身，“我只是在说我的感受。”气氛一下安静了。'}),
+      C('C','先把温水递给她，听她把话说完','repair',{bond:8,mood:12,reply:'赵云没有急着证明自己。等她说完，他才说：“我听懂了，你需要的是确定感。”'})]},
+    repair:{place:'campus',chapter:'第二章 · 把话说清楚',speaker:'旁白',text:s=>s.flags.badApology?'小黑夹在两个人中间看看左边，又看看右边。赵云意识到，解释自己没有错，并不能代替照顾对方的感受。':'风吹过校园路，小黑突然把牵引绳绕在两个人脚边，僵住的气氛终于松了一点。',choices:[
+      C('A','约定“忙时短消息”：只发预计结束时间也可以','campusHub',{bond:8,mood:9,memory:'campus',reply:'他们把约定写进置顶聊天：不要求秒回，但不让对方漫无目的地等。'}),
+      C('B','赵云说：“别生气了，去吃饭吧。”','campusHub',{bond:1,mood:2,reply:'她还是点了头，但有些话被暂时放在了心里。'}),
+      C('C','黄露漩也说出自己的担心，两个人各退一步','campusHub',{bond:6,mood:8,memory:'campus',reply:'生气不是故事的坏结局。愿意说明白，才是两个人真正的默契。'})]},
+    cafe:{place:'cafe',chapter:'第三章 · 校园约会',speaker:'黄露漩',text:'咖啡馆靠窗的位置很安静。她翻开赵云的实验记录：“这些曲线我看不懂，但我看得懂你为了它们熬了多少夜。”',choices:[C('A','赵云用生活里的例子讲给她听','campusHub',{bond:6,mood:4,reply:'复杂的信号变成了“在人群里听见熟悉的声音”。她点点头：“这次我真的懂了。”'}),C('B','把电脑合上，约会时间先不谈实验','campusHub',{bond:4,mood:5,reply:'工作很重要，暂停工作也很重要。两个人认真喝完了这杯咖啡。'})]},
+    canteen:{place:'canteen',chapter:'第三章 · 校园约会',speaker:'旁白',text:'食堂窗口快打烊了。黄露漩端着餐盘寻找座位，小黑则在门外可视的宠物休息处，认真看守自己的磨牙棒。',choices:[C('A','分享各自今天最累和最开心的一件事','campusHub',{bond:6,mood:5,reply:'最普通的一顿饭，因为认真听彼此说话，变得比计划中的大餐更好。'}),C('B','比赛谁能猜中对方想吃的菜','campusHub',{bond:5,mood:6,reply:'赵云猜中了甜品，却把辣度猜错了一档。黄露漩笑着给他记了半分。'})]},
+    walk:{place:'campus',chapter:'第三章 · 校园约会',speaker:'旁白',text:'操场边的灯一盏盏亮起。研究生宿舍、教学楼和实验楼都很熟悉，但身边多一个人，路线就像被重新命名。',choices:[C('A','绕远一点，把今天没说完的话说完','campusHub',{bond:6,mood:6,reply:'他们没有急着抵达哪里。小黑走在最前面，偶尔回头确认两个人都还在。'}),C('B','拍一张三个人的影子','campusHub',{bond:4,mood:4,reply:'照片没有脸，却把这一晚的心情留得很清楚。'})]},
+    weekdayEnd:{place:'night',chapter:'第三章 · 晚安以前',speaker:'赵云',text:'回到停车处，赵云把小黑的水碗收好。黄露漩问：“这个周末，你会来天府新区找我吗？”',choices:[
+      C('A','“会。我把周末实验提前排好。”','dogIntro',{bond:6,mood:5,reply:'承诺不是临时起意，而是提前给彼此留出位置。'}),
+      C('B','“看实验进度，到时候再说。”','dogIntro',{bond:0,mood:-3,reply:'她说“好”，语气却有一点失望。赵云开始重新想：模糊的回答是否真的比较轻松。'}),
+      C('C','当场一起做一份周末备选清单','dogIntro',{bond:7,mood:6,reply:'晴天、雨天、忙碌版，三套计划都写好了。小黑的散步时间被放在第一项。'})]},
+    dogIntro:{place:'dog',chapter:'第四章 · 黑柴领队',speaker:'旁白',text:'周六早上，赵云按计划来到天府新区。门一开，小黑先冲出来绕了两圈，又端端正正坐下，像是在进行约会资格审核。',choices:[C('▶','接受小黑的散步考验','tianfu',{game:'dog'})]},
+    tianfu:{place:'lake',chapter:'第五章 · 周末地图',speaker:'黄露漩',text:'“今天由小黑当领队。不过领队只负责向前冲，路线还是我们选。”成都的阳光刚好，一整天都还没写上内容。',choices:[C('A','去兴隆湖吹风拍照','lake'),C('B','去书店给对方挑一本书','bookstore'),C('C','沿绿道骑行或慢慢散步','greenway')]},
+    lake:{place:'lake',chapter:'第五章 · 兴隆湖',speaker:'旁白',text:'湖边的风把小黑的耳朵吹成了两只小三角。黄露漩负责找角度，赵云负责按住快被吹跑的野餐垫。',choices:[C('A','先收好垃圾，再拍三个人的合影','weekendHub',{bond:6,mood:6,memory:'lake',visit:'lake',reply:'照片里小黑看向镜头，两个人却同时笑着看它。'}),C('B','什么都不安排，坐着发一会儿呆','weekendHub',{bond:5,mood:7,memory:'lake',visit:'lake',reply:'不赶时间的半小时，意外成了今天最舒服的一段。'})]},
+    bookstore:{place:'book',chapter:'第五章 · 周末书店',speaker:'赵云',text:'规则是：不能直接问对方想要什么，要凭了解挑一本。黄露漩在管理与旅行区徘徊，赵云则在科普和小说之间犹豫。',choices:[C('A','在扉页写一句只给对方看的推荐语','weekendHub',{bond:7,mood:5,memory:'book',visit:'book',reply:'两本书交换到手时，他们都先翻到了扉页。'}),C('B','各自选一本，再互相讲选择理由','weekendHub',{bond:5,mood:5,memory:'book',visit:'book',reply:'挑书变成了另一种自我介绍，也让他们发现了新的共同话题。'})]},
+    greenway:{place:'green',chapter:'第五章 · 天府绿道',speaker:'旁白',text:'小黑在前面小跑，牵引绳始终留着安全距离。两个人轮流牵它，也轮流讲这一周发生的琐碎小事。',choices:[C('A','累了就停，不把约会变成竞速','weekendHub',{bond:6,mood:7,memory:'greenway',visit:'green',reply:'他们在树荫下喝水，发现慢下来以后，沿途的颜色更多。'}),C('B','定一个小目标，到下个驿站击掌','weekendHub',{bond:5,mood:6,memory:'greenway',visit:'green',reply:'抵达驿站时，小黑率先伸出爪子，完成了三方击掌。'})]},
+    workStress:{place:'office',chapter:'第六章 · 情绪不是麻烦',speaker:'黄露漩',text:'下午，黄露漩接到工作电话。一处房屋租赁事项临时有变，她协调了很久才处理妥当。挂断电话后，她明显安静下来：“有时候当主管，大家都觉得你应该马上有答案。”',choices:[
+      C('A','赵云先问：“你想要建议，还是想让我听你说？”','tea',{bond:9,mood:12,reply:'她想了想：“先听我说五分钟。”被理解之后，问题似乎也没那么沉。'}),
+      C('B','马上分析流程，告诉她应该怎样解决','tea',{bond:0,mood:-7,reply:'建议也许有用，却来得太早。她说：“我已经解决了，我只是有点累。”'}),
+      C('C','说“工作都这样，别想了”并转移话题','tea',{bond:-6,mood:-12,flag:['dismissed',true],reply:'她沉默了。轻描淡写并没有让压力消失，只让她觉得自己的感受被跳过。'})]},
+    tea:{place:'park',chapter:'第六章 · 一杯茶的时间',speaker:'旁白',text:s=>s.flags.dismissed?'赵云很快意识到自己说错了。他们在人民公园找了张桌子，盖碗茶的热气给这场谈话留出了一点缓冲。':'他们临时改变路线，去人民公园坐一会儿。盖碗茶不催人，适合把工作和生活慢慢分开。',choices:[
+      C('A','赵云承认刚才太急着解决问题，重新听她说','experimentCall',{bond:8,mood:10,memory:'tea',reply:'道歉没有“但是”。黄露漩把最后一件烦心事说完，也愿意听听赵云这一周的压力。'}),
+      C('B','约定工作情绪可以带来，但不互相迁怒','experimentCall',{bond:7,mood:8,memory:'tea',reply:'他们把界线说清楚：可以累，可以烦，也可以请求暂停，但不能让对方猜。'}),
+      C('C','先安静喝茶，等她自己恢复','experimentCall',{bond:2,mood:3,reply:'安静有一点用，但她还是希望下次能多得到一句真正的回应。'})]},
+    experimentCall:{place:'night',chapter:'第七章 · 计划之外',speaker:'旁白',text:'傍晚，赵云收到实验室消息：一组关键数据异常，需要尽快回去确认。今晚原本还计划了火锅和电影。黄露漩问：“所以，我们的约会又要让给实验了吗？”',choices:[
+      C('A','先说明需要多久，再一起决定调整方案','resolve',{bond:6,mood:4,reply:'“我需要四十分钟远程确认。如果还解决不了，我会告诉你，不会让你继续等。”时间和边界都变清楚了。'}),
+      C('B','说“没办法，科研就是这样”','resolve',{bond:-8,mood:-14,flag:['secondFight',true],reply:'这句话像一道门，把两个人关在了两边。黄露漩牵起小黑：“那你先忙吧。”'}),
+      C('C','为了约会假装没看到消息','resolve',{bond:-2,mood:-5,reply:'赵云心里一直惦记异常数据，电影也没看进去。逃避选择，并没有真正保护约会。'})]},
+    resolve:{place:'rain',chapter:'第七章 · 雨夜和好',speaker:'旁白',text:s=>s.flags.secondFight?'雨突然下大。赵云追到屋檐下，没有再为自己辩解：“刚才那句话不公平。实验是我的责任，不该变成你必须承受的理由。”':'雨突然下大。他们站在屋檐下，重新排今晚的计划：先处理紧急事项，火锅可以晚一点，电影也可以换成回家一起看。',choices:[
+      C('A','把选择权也交给对方，不默认她必须等','hotpot',{bond:9,mood:12,memory:'rain',reply:'黄露漩点头：“我可以等这一次，因为这是我们一起决定的。”她开车时，赵云负责导航和回复实验消息。'}),
+      C('B','认真说清楚各自的底线，再重新出发','hotpot',{bond:8,mood:10,memory:'rain',reply:'他们约定：临时变动可以发生，但尊重和沟通不能临时取消。'}),
+      C('C','买两把伞，各自冷静一会儿','hotpot',{bond:3,mood:5,reply:'短暂的空间让情绪降了下来。等再次并肩时，两个人都愿意把语气放轻。'})]},
+    hotpot:{place:'hotpot',chapter:'第八章 · 迟到的晚餐',speaker:'黄露漩',text:'最终，实验异常排除了，火锅店也还没打烊。锅底咕嘟作响，她问：“今天吵了两次，你后悔出来约会吗？”',choices:[
+      C('A','“不后悔。会争执，也会更了解你。”','photoGame',{bond:8,mood:8,memory:'hotpot',reply:'她夹了一块刚好的菜放进赵云碗里：“这个答案，勉强九十分。”'}),
+      C('B','“有一点累，但我还是想和你吃完这顿饭。”','photoGame',{bond:6,mood:7,memory:'hotpot',reply:'诚实没有破坏气氛。黄露漩点点头：“我也是。所以慢慢吃吧。”'}),
+      C('C','“都过去了，别再提了。”','photoGame',{bond:-1,mood:-3,reply:'她没有继续追问，但赵云知道，有些事情只有谈明白才算真正过去。'})]},
+    photoGame:{place:'hotpot',chapter:'第八章 · 留住这一刻',speaker:'旁白',text:'吃完以后，店员愿意帮他们拍一张合照。小黑端坐在中间，只有一次机会让它同时看向镜头。',choices:[C('▶','开始合照挑战','anniversary',{game:'photo'})]},
+    anniversary:{place:'river',chapter:'尾声 · 下一次清单',speaker:'旁白',text:'一个月后，他们在锦江边重新翻看这段时间的照片：办公室晚霞、实验室波形、黑柴耳朵、被雨打湿的伞，还有一张不算完美却笑得很真的合照。',choices:[
+      C('A','一起列出下一次想去的三个地方','ending',{bond:7,mood:6,memory:'promise',reply:'青城山、博物馆、成都周边的小镇——清单写到第四项时，两个人都笑了。'}),
+      C('B','约定每周留一个晚上，不谈工作和实验','ending',{bond:8,mood:8,memory:'promise',reply:'不是把责任推开，而是认真保护属于两个人的时间。'}),
+      C('C','不做很远的承诺，只约好明天的早餐','ending',{bond:5,mood:7,memory:'promise',reply:'长故事也是由一顿早餐、一条消息和一次准时抵达组成的。'})]}
   };
 
-  function resize(){
-    const rect=canvas.parentElement.getBoundingClientRect();
-    W=rect.width;H=rect.height;dpr=Math.min(devicePixelRatio||1,3);
-    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    petals=Array.from({length:24},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:1+Math.random()*2,v:.3+Math.random()*.55,p:i}));
-  }
-
-  function showToast(message){toast.textContent=message;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1200)}
-  function updateBond(amount){bond=Math.max(0,Math.min(100,bond+amount));bondEl.textContent=`♥ 默契 ${bond}`;showToast(`默契 +${amount}`)}
-
-  function renderScene(id){
-    current=id;const s=scenes[id];if(!s)return finish();
-    chapterEl.textContent=s.chapter;speakerEl.textContent=s.speaker;textEl.textContent=s.text;choicesEl.innerHTML='';
-    s.choices.forEach(c=>{
-      const btn=document.createElement('button');btn.className='choice';btn.innerHTML=`<b>${c[0]}</b>${c[1]}`;
-      btn.addEventListener('click',()=>choose(c));choicesEl.appendChild(btn);
-    });
-  }
-
-  function choose(c){
-    if(locked)return;locked=true;updateBond(c[2]);
-    speakerEl.textContent='这一刻';textEl.textContent=c[4];choicesEl.innerHTML='';
-    const btn=document.createElement('button');btn.className='choice continue';btn.textContent=c[3]==='ending'?'看看结局':'继续约会';
-    btn.addEventListener('click',()=>{locked=false;if(c[3]==='ending')finish();else renderScene(c[3])});choicesEl.appendChild(btn);
-  }
-
-  function finish(){
-    panel.classList.remove('show');topbar.classList.remove('show');
-    const title=document.getElementById('endingTitle'),copy=document.getElementById('endingText'),headline=document.getElementById('endHeadline');
-    if(bond>=91){headline.textContent='最好的约会，是还有下次';title.textContent='结局 · 双向奔赴';copy.textContent='山顶照片拍下的那一刻，两个人都没有看镜头。赵云看着黄露漩，黄露漩也刚好看向赵云。城市很亮，但他们记住的是彼此的笑。';}
-    else if(bond>=78){headline.textContent='今晚的风很温柔';title.textContent='结局 · 刚刚好的心动';copy.textContent='回去的路上，他们没有说太多，却把脚步放得很慢。分别前，黄露漩说：“到家告诉我。”赵云知道，这不是故事的结尾。';}
-    else{headline.textContent='慢一点，也很好';title.textContent='结局 · 下一次再靠近';copy.textContent='第一次约会难免有些手忙脚乱。不过，两个人都愿意再多了解一点。真正重要的故事，本来就不用急着写完。';}
-    endScreen.classList.remove('hidden');
-  }
-
-  function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-  function drawBackground(place){
-    const grad=ctx.createLinearGradient(0,0,0,H);const night=place==='market'||place==='hill';
-    grad.addColorStop(0,night?'#263e50':place==='river'?'#9ccbc9':'#f3bca9');grad.addColorStop(1,night?'#da806e':'#f6dfc2');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-    if(place==='cafe'){
-      ctx.fillStyle='#fff6e9';ctx.fillRect(0,H*.15,W,H*.62);ctx.fillStyle='#b77a5b';ctx.fillRect(W*.64,H*.18,W*.28,H*.28);
-      ctx.fillStyle='#8eb0a1';for(let i=0;i<4;i++)ctx.fillRect(W*.67+i*W*.065,H*.21,W*.035,H*.2);
-      ctx.fillStyle='#ad7354';roundRect(W*.2,H*.62,W*.6,18,9);ctx.fillRect(W*.28,H*.62,10,H*.18);ctx.fillRect(W*.71,H*.62,10,H*.18);
-    }else if(place==='river'){
-      ctx.fillStyle='#6fa6a4';ctx.fillRect(0,H*.55,W,H*.3);ctx.strokeStyle='#dff3e8aa';ctx.lineWidth=2;for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo((i*83+time*12)%W,H*.62+i%3*15);ctx.lineTo(((i*83+time*12)%W)+45,H*.62+i%3*15);ctx.stroke()}
-      ctx.fillStyle='#586f69';ctx.fillRect(0,H*.8,W,H*.2);ctx.strokeStyle='#56645f';for(let x=0;x<W;x+=36){ctx.beginPath();ctx.moveTo(x,H*.48);ctx.lineTo(x+22,H*.55);ctx.stroke()}
-    }else{
-      ctx.fillStyle='#27363e';ctx.beginPath();ctx.moveTo(0,H*.52);for(let x=0;x<=W;x+=34)ctx.lineTo(x,H*.43-(x%102===0?45:(x*7)%19));ctx.lineTo(W,H*.7);ctx.lineTo(0,H*.7);ctx.fill();
-      const colors=['#ffd275','#ff9d88','#bde4d8'];for(let i=0;i<28;i++){ctx.fillStyle=colors[i%3];ctx.globalAlpha=.45+(i%4)*.12;ctx.fillRect((i*47)%W,H*.25+(i*31)%(H*.31),3+(i%3),3+(i%3))}ctx.globalAlpha=1;
-      ctx.fillStyle='#3b4a45';ctx.beginPath();ctx.moveTo(0,H*.77);ctx.quadraticCurveTo(W*.5,H*.67,W,H*.76);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  function specialScene(id){
+    if(id==='campusHub'){
+      const all=[['A','去校园咖啡馆','cafe'],['B','赶上食堂最后一餐','canteen'],['C','沿操场和林荫路散步','walk']];
+      const left=all.filter(x=>!S.campus.has(x[2]));
+      if(S.campus.size>=2)return {place:'campus',chapter:'第三章 · 校园约会',speaker:'旁白',text:'咖啡、晚饭和晚风，他们已经收集了足够多的校园片段。小黑打了个哈欠，提醒两个人该商量周末了。',choices:[C('→','送黄露漩到停车处','weekdayEnd')]};
+      return {place:'campus',chapter:'第三章 · 校园约会',speaker:'赵云',text:S.campus.size?'“时间还早，再选一个地方？”':'“迟到的问题说清楚了。接下来，今晚想怎么过？”',choices:left.map(x=>C(x[0],x[1],x[2],{campus:x[2]}))};
     }
-    petals.forEach(p=>{p.y+=p.v;p.x+=Math.sin(time+p.p)*.15;if(p.y>H){p.y=-5;p.x=Math.random()*W}ctx.fillStyle=night?'#ffd9ad88':'#fff7e699';ctx.beginPath();ctx.ellipse(p.x,p.y,p.s*1.5,p.s,.5,0,Math.PI*2);ctx.fill()});
+    if(id==='weekendHub'){
+      const all=[['A','再去兴隆湖坐坐','lake','lake'],['B','再逛一次书店','bookstore','book'],['C','再走一段绿道','greenway','green']];
+      if(S.visited.size>=2)return {place:'lake',chapter:'第五章 · 周末地图',speaker:'旁白',text:'两个地点、很多张照片，还有走累了的小黑。正准备去吃晚饭时，黄露漩的工作电话响了。',choices:[C('→','接起电话','workStress')]};
+      const left=all.filter(x=>!S.visited.has(x[3]));
+      return {place:'lake',chapter:'第五章 · 周末地图',speaker:'黄露漩',text:'“今天还有时间，再选一站吧。”',choices:left.map(x=>C(x[0],x[1],x[2]))};
+    }
+    return scenes[id];
   }
 
-  function drawPerson(x,y,scale,girl){
-    ctx.save();ctx.translate(x,y+Math.sin(time*2+(girl?0:1)) * 2);ctx.scale(scale,scale);
-    ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(0,76,29,7,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#314743';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,45);ctx.lineTo(-12,72);ctx.moveTo(9,45);ctx.lineTo(13,72);ctx.stroke();
-    ctx.fillStyle=girl?'#efb84b':'#4e7f9f';ctx.beginPath();ctx.roundRect(-24,-4,48,55,15);ctx.fill();
-    ctx.strokeStyle=girl?'#d75252':'#4e7f9f';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-20,10);ctx.lineTo(-31,39);ctx.moveTo(20,10);ctx.lineTo(31,35);ctx.stroke();
-    ctx.fillStyle='#efc3a4';ctx.beginPath();ctx.arc(0,-29,22,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#352f2d';ctx.beginPath();ctx.arc(0,-34,23,Math.PI,Math.PI*2);ctx.fill();
-    if(girl){ctx.beginPath();ctx.arc(-20,-28,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d75252';ctx.fillRect(-24,0,48,7)}else{ctx.fillRect(-19,-43,38,12)}
-    ctx.fillStyle='#423735';ctx.beginPath();ctx.arc(7,-29,2,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#9d5e54';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(7,-22,6,.2,1.35);ctx.stroke();
-    ctx.fillStyle='#fff9';ctx.font='700 11px sans-serif';ctx.textAlign='center';ctx.fillText(girl?'黄露漩':'赵云',0,-60);
-    ctx.restore();
+  let W=0,H=0,dpr=1,t=0,particles=[],currentPlace='office',miniRAF=0;
+  function resize(){const r=canvas.parentElement.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,3);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:22},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:1+Math.random()*2,v:.18+Math.random()*.35,p:i}));}
+  function clamp(n){return Math.max(0,Math.min(100,n))}
+  function toast(msg){const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.remove('show'),1400)}
+  function updateUI(){S.bond=clamp(S.bond);S.mood=clamp(S.mood);$('bond').textContent=`♥ ${S.bond}`;$('mood').textContent=`☀ ${S.mood}`;$('progressFill').style.width=`${Math.min(100,S.step/totalSteps*100)}%`;renderAlbum();}
+  function remember(id){if(id&&!S.mem.has(id)){S.mem.add(id);const m=memories.find(x=>x[0]===id);if(m)toast(`回忆解锁：${m[1]}`)}}
+  function save(){try{localStorage.setItem(SAVE,JSON.stringify({...S,mem:[...S.mem],visited:[...S.visited],campus:[...S.campus],locked:false}));$('continueBtn').hidden=false}catch(e){}}
+  function load(){try{const x=JSON.parse(localStorage.getItem(SAVE));if(!x)return false;Object.assign(S,x);S.mem=new Set(x.mem||[]);S.visited=new Set(x.visited||[]);S.campus=new Set(x.campus||[]);S.locked=false;return true}catch(e){return false}}
+  function sceneText(v){return typeof v==='function'?v(S):v}
+  function render(id){S.current=id;const s=specialScene(id);if(!s||id==='ending')return finish();currentPlace=s.place;S.step=Math.min(totalSteps,S.step+1);$('chapter').textContent=s.chapter;speakerEl.textContent=s.speaker;textEl.textContent=sceneText(s.text);choicesEl.innerHTML='';
+    s.choices.forEach((c,i)=>{const b=document.createElement('button');b.className='choice';b.innerHTML=`<b>${c.label||String.fromCharCode(65+i)}</b>${c.text}`;b.onclick=()=>choose(c);choicesEl.appendChild(b)});updateUI();save();}
+  function choose(c){if(S.locked)return;S.locked=true;if(c.bond)S.bond+=c.bond;if(c.mood)S.mood+=c.mood;if(c.flag)S.flags[c.flag[0]]=c.flag[1];if(c.campus)S.campus.add(c.campus);if(c.visit)S.visited.add(c.visit);remember(c.memory);updateUI();
+    if(c.game){S.locked=false;startMini(c.game,c.next);return}
+    const changes=[];if(c.bond)changes.push(`默契 ${c.bond>0?'+':''}${c.bond}`);if(c.mood)changes.push(`心情 ${c.mood>0?'+':''}${c.mood}`);if(changes.length)toast(changes.join(' · '));
+    speakerEl.textContent='这一刻';textEl.textContent=c.reply||'他们把这一刻记在心里。';choicesEl.innerHTML='';const b=document.createElement('button');b.className='choice continue';b.textContent=c.next==='ending'?'看看这个月的结局':'继续故事';b.onclick=()=>{S.locked=false;c.next==='ending'?finish():render(c.next)};choicesEl.appendChild(b);save();}
+  function startGame(resume=false){if(!resume)reset();startScreen.classList.add('hidden');endScreen.classList.add('hidden');topbar.classList.add('show');$('progress').classList.add('show');panel.classList.add('show');render(S.current||'office')}
+  function reset(){S.bond=55;S.mood=70;S.current='office';S.mem=new Set();S.visited=new Set();S.campus=new Set();S.step=0;S.locked=false;S.flags={};try{localStorage.removeItem(SAVE)}catch(e){}}
+  function finish(){panel.classList.remove('show');topbar.classList.remove('show');$('progress').classList.remove('show');const count=S.mem.size;let title,head,copy;
+    if(S.bond>=90&&S.mood>=75&&count>=9){head='把普通日子过成双向奔赴';title='珍藏结局 · 最佳搭档';copy='他们仍然会忙，会迟到，也会有说错话的时候。但每一次，他们都愿意回来听完对方的话。黄露漩的工作、赵云的实验和小黑的散步时间，不再是谁为谁让路，而是一起排进生活的计划。';}
+    else if(S.bond>=72&&S.mood>=55){head='吵过，也更懂彼此';title='温暖结局 · 会和好的两个人';copy='好的约会并不要求全程完美。那些认真说出的不高兴、没有“但是”的道歉，以及一次次重新出发，让他们比故事开始时更了解彼此。';}
+    else if(S.bond>=55){head='慢一点，也会靠近';title='普通结局 · 继续练习默契';copy='他们有些话还没学会好好说，有些计划也会临时改变。但只要不让沉默替自己作答，下一次见面仍然值得期待。';}
+    else{head='先照顾好彼此的感受';title='反思结局 · 需要一次认真谈话';copy='喜欢不能代替沟通，忙碌也不是忽略感受的理由。他们决定先把边界与期待说清楚，再决定下一段路怎样同行。';}
+    $('endHeadline').textContent=head;$('endingTitle').textContent=title;$('endingText').textContent=copy;$('endStats').textContent=`最终默契 ${S.bond} · 心情 ${S.mood} · 回忆 ${count}/${memories.length}`;endScreen.classList.remove('hidden');try{localStorage.removeItem(SAVE)}catch(e){} }
+
+  function renderAlbum(){$('albumGrid').innerHTML=memories.map(m=>`<div class="memory ${S.mem.has(m[0])?'':'locked'}"><strong>${S.mem.has(m[0])?'✓ ':'? '}${m[1]}</strong>${S.mem.has(m[0])?m[2]:'继续故事后解锁'}</div>`).join('')}
+  $('albumBtn').onclick=()=>{$('album').classList.remove('hidden');renderAlbum()};$('albumClose').onclick=()=>$('album').classList.add('hidden');$('album').onclick=e=>{if(e.target===$('album'))$('album').classList.add('hidden')};
+
+  function startMini(type,next){panel.classList.remove('show');miniScreen.classList.remove('hidden');const area=$('miniArea'),btn=$('miniButton');cancelAnimationFrame(miniRAF);area.innerHTML='';area.style.pointerEvents='auto';btn.hidden=false;btn.textContent='开始';let started=false;
+    const done=(success,msg,memory)=>{cancelAnimationFrame(miniRAF);area.style.pointerEvents='none';btn.hidden=false;btn.textContent='继续故事';$('miniHelp').textContent=msg;if(success){S.bond+=5;S.mood+=5;remember(memory);toast('挑战成功 · 默契 +5')}else{S.bond+=1;S.mood+=1;toast('完成挑战 · 默契 +1')}updateUI();btn.onclick=()=>{miniScreen.classList.add('hidden');panel.classList.add('show');S.locked=false;render(next)}};
+    if(type==='lab'){
+      $('miniTitle').textContent='实验校准';$('miniHelp').textContent='指针进入绿色区域时点击“采样”。一共 3 次，成功 2 次即可。';area.innerHTML='<div class="miniScore">成功 0 / 3</div><div class="meter"><div class="target"></div><div class="needle"></div></div>';let hits=0,round=0,pos=0,dir=1,last=0;const needle=area.querySelector('.needle');
+      function anim(ts){if(!started)return;const dt=Math.min(30,ts-last||16);last=ts;pos+=dir*dt*.085;if(pos>98){pos=98;dir=-1}else if(pos<0){pos=0;dir=1}needle.style.left=`${pos}%`;miniRAF=requestAnimationFrame(anim)}
+      btn.onclick=()=>{if(!started){started=true;btn.textContent='采样';last=0;miniRAF=requestAnimationFrame(anim);return}round++;if(pos>=40&&pos<=62)hits++;area.querySelector('.miniScore').textContent=`成功 ${hits} / ${round}`;pos=Math.random()*18;dir=1;if(round===3){started=false;done(hits>=2,hits>=2?'波形稳定！黄露漩虽然不懂所有参数，却和赵云完成了一次漂亮配合。':'波形还有一点抖动，但两个人认真记录了问题，实验可以继续。','lab')}};
+    }else if(type==='dog'){
+      $('miniTitle').textContent='黑柴散步队';$('miniHelp').textContent='10 秒内点到 6 个黄色零食。蓝色水坑会扣掉一次进度。';area.innerHTML='<div class="miniScore">零食 0 / 6 · 10秒</div>';let score=0,left=10,timer;
+      const spawn=()=>{area.querySelectorAll('.dogTarget').forEach(x=>x.remove());const bad=Math.random()<.28;const d=document.createElement('button');d.className=`dogTarget ${bad?'bad':'good'}`;d.textContent=bad?'💧':'●';d.style.left=`${8+Math.random()*72}%`;d.style.top=`${25+Math.random()*50}%`;d.onclick=()=>{score=bad?Math.max(0,score-1):score+1;area.querySelector('.miniScore').textContent=`零食 ${score} / 6 · ${left}秒`;if(score>=6){clearInterval(timer);done(true,'小黑吃到最后一颗零食，终于正式批准赵云加入今天的散步队。','dog')}else spawn()};area.appendChild(d)};
+      btn.onclick=()=>{btn.hidden=true;spawn();timer=setInterval(()=>{left--;area.querySelector('.miniScore').textContent=`零食 ${score} / 6 · ${left}秒`;if(left<=0){clearInterval(timer);done(false,'小黑还有一点意犹未尽，但它愿意把牵引绳交给赵云。','dog')}},1000)};
+    }else{
+      $('miniTitle').textContent='合照挑战';$('miniHelp').textContent='黄色光圈缩到白色虚线附近时，点击“按下快门”。';area.innerHTML='<div class="miniScore">让三个人都看向镜头</div><div class="focusRing"></div><div class="focusTarget"></div>';let size=150,dir=-1,last=0;const ring=area.querySelector('.focusRing');
+      function anim(ts){if(!started)return;const dt=Math.min(30,ts-last||16);last=ts;size+=dir*dt*.09;if(size<35){size=35;dir=1}else if(size>155){size=155;dir=-1}ring.style.width=ring.style.height=`${size}px`;miniRAF=requestAnimationFrame(anim)}
+      btn.onclick=()=>{if(!started){started=true;btn.textContent='按下快门';miniRAF=requestAnimationFrame(anim)}else{started=false;const ok=size>=54&&size<=78;done(ok,ok?'咔嚓！小黑端正看向镜头，两个人的笑也刚刚好。':'咔嚓！小黑正好转头，但这张“不完美合照”反而特别真实。',ok?'photo':null)}};
+    }
   }
 
-  function loop(ts){time=ts/1000;const place=scenes[current]?.place||'hill';drawBackground(place);drawPerson(W*.35,H*.48,1.05,false);drawPerson(W*.66,H*.48,1.05,true);requestAnimationFrame(loop)}
+  function rr(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill)ctx.fill()}
+  function background(place){const night=['night','rain','hotpot'].includes(place);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,night?'#294550':place==='lake'?'#94c7c3':place==='office'?'#efad99':'#efbaa4');g.addColorStop(1,night?'#cf776d':place==='green'?'#b9d1a8':'#f3ddbe');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    if(place==='office'||place==='lab'){ctx.fillStyle='#fff1df';ctx.fillRect(0,H*.16,W,H*.55);ctx.fillStyle=place==='lab'?'#597b83':'#b4795c';rr(W*.12,H*.55,W*.76,22,9,true);ctx.fillStyle='#364a50';ctx.fillRect(W*.58,H*.36,W*.23,H*.16);ctx.fillStyle='#70d0b0';ctx.fillRect(W*.61,H*.39,W*.17,2);ctx.fillRect(W*.64,H*.43,W*.12,2)}
+    else if(place==='cafe'||place==='book'||place==='canteen'){ctx.fillStyle='#fff5e7';ctx.fillRect(0,H*.18,W,H*.5);ctx.fillStyle='#ad7558';rr(W*.18,H*.59,W*.64,17,8,true);for(let i=0;i<4;i++){ctx.fillStyle='#759789';ctx.fillRect(W*.12+i*W*.22,H*.27,40,8);ctx.fillStyle=['#d4786f','#e0b15c','#6d8e83'][i%3];ctx.fillRect(W*.14+i*W*.22,H*.22,10,48)}}
+    else if(place==='lake'||place==='river'){ctx.fillStyle='#70a9a5';ctx.fillRect(0,H*.51,W,H*.28);ctx.strokeStyle='#dff6eaaa';for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo((i*79+t*10)%W,H*.58+i%3*15);ctx.lineTo((i*79+t*10)%W+42,H*.58+i%3*15);ctx.stroke()}ctx.fillStyle='#54766b';ctx.fillRect(0,H*.78,W,H*.22)}
+    else if(place==='green'||place==='park'||place==='dog'){ctx.fillStyle='#6f9676';ctx.beginPath();ctx.arc(30,H*.42,100,0,7);ctx.arc(W-20,H*.39,120,0,7);ctx.fill();ctx.fillStyle='#d8c49c';ctx.beginPath();ctx.moveTo(W*.37,H);ctx.quadraticCurveTo(W*.5,H*.55,W*.6,H);ctx.fill()}
+    else{ctx.fillStyle='#273940';ctx.beginPath();ctx.moveTo(0,H*.57);for(let x=0;x<=W;x+=34)ctx.lineTo(x,H*.48-(x%102===0?45:(x*7)%18));ctx.lineTo(W,H*.73);ctx.lineTo(0,H*.73);ctx.fill();for(let i=0;i<28;i++){ctx.globalAlpha=.65;ctx.fillStyle=['#ffd26d','#ff9c87','#bce4d7'][i%3];ctx.fillRect((i*47)%W,H*.28+(i*31)%(H*.28),3,3)}ctx.globalAlpha=1;ctx.fillStyle='#40594f';ctx.fillRect(0,H*.75,W,H*.25)}
+    particles.forEach(p=>{p.y+=p.v;p.x+=Math.sin(t+p.p)*.1;if(p.y>H){p.y=-3;p.x=Math.random()*W}ctx.fillStyle=night?'#ffd7ab77':'#fff7e588';ctx.beginPath();ctx.ellipse(p.x,p.y,p.s*1.4,p.s,.5,0,7);ctx.fill()});
+  }
+  function person(x,y,girl){ctx.save();ctx.translate(x,y+Math.sin(t*2+(girl?0:1))*2);ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(0,70,27,6,0,0,7);ctx.fill();ctx.strokeStyle='#314743';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,40);ctx.lineTo(-12,68);ctx.moveTo(9,40);ctx.lineTo(13,68);ctx.stroke();ctx.fillStyle=girl?'#e9ad48':'#4c7d9c';rr(-22,-5,44,50,14,true);ctx.fillStyle='#efc3a4';ctx.beginPath();ctx.arc(0,-28,20,0,7);ctx.fill();ctx.fillStyle='#352f2d';ctx.beginPath();ctx.arc(0,-33,21,Math.PI,7);ctx.fill();if(girl){ctx.beginPath();ctx.arc(-17,-26,10,0,7);ctx.fill();ctx.fillStyle='#d95558';ctx.fillRect(-22,-2,44,6)}else ctx.fillRect(-17,-42,34,11);ctx.fillStyle='#fff';ctx.font='800 10px sans-serif';ctx.textAlign='center';ctx.fillText(girl?'黄露漩':'赵云',0,-55);ctx.restore()}
+  function dog(x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle='#252525';ctx.beginPath();ctx.ellipse(0,8,24,17,0,0,7);ctx.arc(17,-3,14,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(8,-13);ctx.lineTo(13,-28);ctx.lineTo(21,-14);ctx.moveTo(22,-13);ctx.lineTo(29,-26);ctx.lineTo(32,-8);ctx.fill();ctx.strokeStyle='#252525';ctx.lineWidth=5;ctx.beginPath();ctx.arc(-21,0,14,2.7,5.5);ctx.stroke();ctx.fillStyle='#d4a16d';ctx.beginPath();ctx.arc(22,1,5,0,7);ctx.fill();ctx.restore()}
+  function loop(ts){t=ts/1000;background(currentPlace);person(W*.34,H*.47,false);person(W*.66,H*.47,true);if(['dog','green','lake','park','campus','road'].includes(currentPlace))dog(W*.5,H*.61);requestAnimationFrame(loop)}
 
-  document.getElementById('startBtn').addEventListener('click',()=>{bond=50;bondEl.textContent='♥ 默契 50';current='intro';startScreen.classList.add('hidden');endScreen.classList.add('hidden');topbar.classList.add('show');panel.classList.add('show');renderScene('intro')});
-  document.getElementById('replayBtn').addEventListener('click',()=>{bond=50;endScreen.classList.add('hidden');topbar.classList.add('show');panel.classList.add('show');renderScene('intro')});
-  document.getElementById('shareBtn').addEventListener('click',async()=>{const data={title:'今天，和你一起',text:'来看看赵云和黄露漩的约会故事',url:location.href};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);showToast('链接已复制')}}catch(e){}});
-  addEventListener('resize',resize);resize();requestAnimationFrame(loop);
-  if(new URLSearchParams(location.search).has('autostart')) document.getElementById('startBtn').click();
+  $('startBtn').onclick=()=>startGame(false);$('continueBtn').onclick=()=>{if(load())startGame(true)};$('replayBtn').onclick=()=>startGame(false);$('shareBtn').onclick=async()=>{const data={title:'今天，和你一起',text:`我收集了 ${S.mem.size} 段约会回忆，你也来试试吧！`,url:location.href};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);toast('链接已复制')}}catch(e){}};
+  if(localStorage.getItem(SAVE))$('continueBtn').hidden=false;addEventListener('resize',resize);resize();renderAlbum();requestAnimationFrame(loop);
+  const qs=new URLSearchParams(location.search);
+  if(qs.has('autostart'))$('startBtn').click();
 })();
 </script>
 </body>
