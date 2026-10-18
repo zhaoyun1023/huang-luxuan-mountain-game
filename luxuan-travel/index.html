@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#d88c6e">
+  <meta name="description" content="黄露漩的原创治愈系放置旅行小游戏">
+  <title>露漩的远方邮局</title>
+  <style>
+    :root{--ink:#423a33;--muted:#76695d;--paper:#fffaf0;--cream:#f5ead6;--terracotta:#cf795f;--green:#6f9272;--gold:#d9a84b;--line:#e4d3bd}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d8c5ad;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+    button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+    #app{position:relative;width:100%;height:100%;max-width:520px;margin:auto;overflow:hidden;background:#efe2cb;box-shadow:0 0 55px #4a382e55}
+    header{position:absolute;z-index:8;top:0;left:0;right:0;height:calc(70px + env(safe-area-inset-top));padding:max(12px,env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:8px;background:linear-gradient(#fff8ecf5,#fff8ecd8);border-bottom:1px solid #fff;backdrop-filter:blur(12px)}
+    .brand{flex:1;min-width:0}.brand b{display:block;font-family:serif;font-size:17px;letter-spacing:2px}.brand small{display:block;margin-top:2px;color:var(--muted);font-size:9px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .counter{display:flex;align-items:center;gap:4px;padding:7px 9px;border:1px solid #ead8c0;border-radius:16px;background:#fffdf8;font-size:12px;font-weight:850;box-shadow:0 3px 10px #60462c0d}.counter span:first-child{font-size:15px}
+    #main{position:absolute;inset:calc(70px + env(safe-area-inset-top)) 0 calc(72px + env(safe-area-inset-bottom));overflow:hidden}
+    #roomCanvas{position:absolute;inset:0;width:100%;height:100%}
+    #statusCard{position:absolute;z-index:3;left:15px;right:15px;top:13px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #fff8;border-radius:17px;background:#fff9;box-shadow:0 7px 23px #4d392b20;backdrop-filter:blur(10px)}
+    .avatar{width:37px;height:37px;display:grid;place-items:center;border-radius:50%;background:#dd886d;color:#fff;font-size:19px;box-shadow:inset 0 0 0 3px #fff6}.statusText{flex:1;min-width:0}.statusText b{display:block;font-size:13px}.statusText small{display:block;margin-top:2px;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #countdown{font-size:12px;font-variant-numeric:tabular-nums;font-weight:900;color:#a15445}
+    #sceneActions{position:absolute;z-index:4;left:14px;right:14px;bottom:14px;display:flex;gap:8px}.action{flex:1;border:0;border-radius:19px;padding:12px 10px;background:#fffaf0eb;box-shadow:0 7px 22px #4d382e28;font-size:12px;font-weight:850}.action.primary{background:var(--terracotta);color:#fff}.action:disabled{filter:grayscale(1);opacity:.55}
+    #leafLayer{position:absolute;z-index:3;inset:75px 0 70px;pointer-events:none}.starLeaf{position:absolute;width:42px;height:42px;border:0;border-radius:50%;background:#fffce8dd;color:#6f9a60;font-size:24px;box-shadow:0 5px 15px #41603832;animation:float 2s ease-in-out infinite;pointer-events:auto}.starLeaf::after{content:'✦';position:absolute;color:#ffd568;font-size:10px;right:3px;top:3px}@keyframes float{50%{transform:translateY(-7px) rotate(4deg)}}
+    nav{position:absolute;z-index:9;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));padding:7px 9px max(7px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fffaf0f3;border-top:1px solid #fff;backdrop-filter:blur(14px)}
+    .navBtn{border:0;border-radius:16px;background:transparent;color:#817469;font-size:10px;font-weight:800}.navBtn i{display:block;margin-bottom:2px;font-style:normal;font-size:23px;line-height:27px}.navBtn.active{background:#efded0;color:#a65246}
+    .panel{position:absolute;z-index:7;inset:calc(70px + env(safe-area-inset-top)) 0 calc(72px + env(safe-area-inset-bottom));padding:18px 14px 28px;overflow:auto;background:linear-gradient(165deg,#f8eedf,#e9dcc5);transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}.panel.show{transform:none}.panel h2{margin:0 0 4px;font-family:serif;font-size:24px}.lead{margin:0 0 16px;color:var(--muted);font-size:11px;line-height:1.6}
+    .sectionTitle{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 9px}.sectionTitle b{font-size:13px}.sectionTitle small{color:var(--muted);font-size:10px}
+    .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.slot{min-height:112px;border:1px dashed #c9ad8d;border-radius:18px;padding:10px 7px;background:#fff8;text-align:center}.slot .emoji{display:grid;place-items:center;width:44px;height:44px;margin:3px auto 6px;border-radius:14px;background:#efe2cd;font-size:25px}.slot b{display:block;font-size:11px}.slot small{display:block;margin-top:4px;color:var(--muted);font-size:9px}.slot.empty{display:grid;place-items:center;color:#9a8674;font-size:10px}.slot.selected{border:2px solid #cf795f;background:#fffaf2}
+    .cardGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.itemCard{position:relative;min-height:126px;padding:12px;border:1px solid #ead6bd;border-radius:18px;background:#fffaf1;text-align:left;box-shadow:0 5px 16px #5c412714}.itemCard .emoji{font-size:29px}.itemCard b{display:block;margin-top:5px;font-size:12px}.itemCard p{min-height:28px;margin:4px 0 8px;color:var(--muted);font-size:9px;line-height:1.45}.itemCard button{width:100%;border:0;border-radius:12px;padding:7px;background:#e8d8c5;font-size:10px;font-weight:850}.itemCard button.use{background:var(--green);color:#fff}.owned{position:absolute;right:9px;top:9px;padding:3px 6px;border-radius:9px;background:#e8dccb;color:#7d6a59;font-size:9px;font-weight:800}
+    .launch{position:sticky;bottom:0;margin-top:15px;padding:12px;border:0;border-radius:19px;width:100%;background:var(--terracotta);color:#fff;font-weight:900;box-shadow:0 8px 23px #88493840}.launch:disabled{background:#aaa;box-shadow:none}
+    .postGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.postcard{position:relative;aspect-ratio:.78;border:0;border-radius:15px;padding:0;overflow:hidden;background:#ddd0bf;box-shadow:0 7px 18px #503d2d25;text-align:left}.postcard.locked{filter:grayscale(1);opacity:.48}.postPic{height:72%;display:flex;align-items:center;justify-content:center;font-size:43px;background:linear-gradient(150deg,var(--c1),var(--c2));position:relative;overflow:hidden}.postPic::before{content:'';position:absolute;width:120px;height:70px;border-radius:50%;background:#fff4;left:-25px;bottom:-35px;box-shadow:80px -8px 0 #31574429}.postPic::after{content:'✦  ·  ✦';position:absolute;right:8px;top:8px;color:#fff9;font-size:10px}.postInfo{padding:8px 9px;background:#fffaf1}.postInfo b{display:block;font-family:serif;font-size:11px}.postInfo small{color:var(--muted);font-size:8px}.stampBadge{position:absolute;right:7px;bottom:7px;width:27px;height:27px;border:1px dashed #b45e4f;border-radius:50%;display:grid;place-items:center;color:#b45e4f;font-size:8px;font-weight:900;transform:rotate(-12deg)}
+    .emptyState{padding:32px 15px;border:1px dashed #c9b49a;border-radius:20px;text-align:center;color:var(--muted);font-size:12px;line-height:1.8}.emptyState span{display:block;font-size:36px}
+    #modal,#welcome{position:absolute;z-index:30;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#2f332f99;backdrop-filter:blur(8px);transition:.25s}.hidden{opacity:0!important;visibility:hidden!important;pointer-events:none!important}.modalCard{width:min(400px,100%);max-height:88vh;overflow:auto;border:1px solid #fff;border-radius:25px;padding:21px;background:#fff9ed;box-shadow:0 24px 70px #1d25216b}.modalCard h2{margin:0 0 8px;font-family:serif;font-size:25px}.modalCard p{color:var(--muted);font-size:12px;line-height:1.75}.modalButtons{display:flex;gap:8px;margin-top:16px}.modalButtons button{flex:1;border:0;border-radius:17px;padding:11px;background:#e7d7c4;font-weight:850;font-size:12px}.modalButtons .yes{background:var(--terracotta);color:#fff}
+    .resultPhoto{height:220px;border:9px solid #fff;border-bottom-width:35px;display:flex;align-items:center;justify-content:center;margin:8px 0 14px;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 8px 23px #4e38252b;transform:rotate(-1deg);font-size:72px;position:relative;overflow:hidden}.resultPhoto::before{content:'';position:absolute;width:250px;height:120px;border-radius:50%;left:-50px;bottom:-75px;background:#fff4;box-shadow:170px -15px 0 #2d573b33}.resultPhoto::after{content:'黄露漩 · 旅途留影';position:absolute;bottom:-26px;left:0;right:0;text-align:center;color:#5d5046;font:12px serif;letter-spacing:2px}.rewards{display:flex;gap:7px;flex-wrap:wrap}.reward{padding:6px 9px;border-radius:12px;background:#efe0cb;color:#795e4b;font-size:10px;font-weight:800}
+    #toast{position:absolute;z-index:50;left:50%;top:83px;max-width:88%;padding:9px 15px;border-radius:17px;background:#37352fe9;color:#fff;font-size:11px;white-space:nowrap;opacity:0;transform:translate(-50%,-10px);transition:.25s;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+    .introArt{width:170px;height:140px;margin:0 auto 10px;position:relative}.introSun{position:absolute;right:15px;top:4px;width:47px;height:47px;border-radius:50%;background:#f4c75a;box-shadow:0 0 0 9px #f4c75a22}.introHill{position:absolute;left:0;right:0;bottom:0;height:75px;border-radius:60% 60% 0 0;background:#779676;box-shadow:70px -18px 0 #9ab18a}.introGirl{position:absolute;z-index:2;left:62px;bottom:12px;font-size:67px;filter:drop-shadow(0 7px 5px #31483144)}
+    @media(max-height:680px){header{height:calc(62px + env(safe-area-inset-top));padding-top:max(7px,env(safe-area-inset-top))}#main,.panel{top:calc(62px + env(safe-area-inset-top))}.panel{padding-top:12px}.statusCard{top:8px}.itemCard{min-height:113px}.introArt{height:105px}.introGirl{font-size:55px}.modalCard{padding:17px}.resultPhoto{height:170px}}
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><b>露漩的远方邮局</b><small id="dayText">把寻常日子寄向远方</small></div>
+    <div class="counter"><span>🍃</span><span id="leafCount">40</span></div>
+    <div class="counter"><span>✉️</span><span id="stampCount">0</span></div>
+  </header>
+
+  <main id="main">
+    <canvas id="roomCanvas"></canvas>
+    <div id="statusCard"><div class="avatar">璇</div><div class="statusText"><b id="statusTitle">黄露漩正在小屋里</b><small id="statusSub">今天也要认真准备下一段旅程</small></div><div id="countdown"></div></div>
+    <div id="leafLayer"></div>
+    <div id="sceneActions"></div>
+  </main>
+
+  <section class="panel" id="bagPanel">
+    <h2>旅行行囊</h2><p class="lead">食物、用品和纪念物各选一件，不同组合会把露漩带向不同的远方。</p>
+    <div class="slots" id="bagSlots"></div><div id="inventoryGroups"></div>
+    <button class="launch" id="launchBtn">行囊还没有装满</button>
+  </section>
+
+  <section class="panel" id="shopPanel">
+    <h2>街角杂货铺</h2><p class="lead">用阳台收集的星叶换取旅途用品。拥有的物品可反复补充。</p>
+    <div class="cardGrid" id="shopGrid"></div>
+  </section>
+
+  <section class="panel" id="albumPanel">
+    <h2>远方手账</h2><p class="lead" id="albumLead">每一次回来，都会多一页值得慢慢看的故事。</p>
+    <div class="postGrid" id="postGrid"></div>
+  </section>
+
+  <nav>
+    <button class="navBtn active" data-tab="home"><i>🏡</i>小屋</button>
+    <button class="navBtn" data-tab="bag"><i>🎒</i>行囊</button>
+    <button class="navBtn" data-tab="shop"><i>🧺</i>杂货铺</button>
+    <button class="navBtn" data-tab="album"><i>📖</i>旅行手账</button>
+  </nav>
+
+  <div id="modal" class="hidden"><div class="modalCard" id="modalCard"></div></div>
+  <div id="welcome"><div class="modalCard">
+    <div class="introArt"><div class="introSun"></div><div class="introHill"></div><div class="introGirl">🧍🏻‍♀️</div></div>
+    <h2>欢迎来到远方邮局</h2>
+    <p>帮黄露漩收集星叶、准备行囊，然后等她从旅途中寄回消息。即使关掉页面，旅行也会继续。</p>
+    <div class="modalButtons"><button class="yes" id="welcomeBtn">开始整理小屋</button></div>
+  </div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id), SAVE='luxuan-far-post-v1';
+  const items={
+    rice:{type:'food',name:'暖阳饭团',emoji:'🍙',cost:8,desc:'适合清晨与山路',tags:['mountain','morning']},
+    bento:{type:'food',name:'椒香便当',emoji:'🍱',cost:14,desc:'热闹城市里的好胃口',tags:['city','warm']},
+    bread:{type:'food',name:'花朵面包',emoji:'🥐',cost:11,desc:'湖边野餐刚刚好',tags:['lake','quiet']},
+    camera:{type:'tool',name:'口袋相机',emoji:'📷',cost:18,desc:'更容易带回漂亮明信片',tags:['photo','city']},
+    umbrella:{type:'tool',name:'格纹雨伞',emoji:'☂️',cost:10,desc:'雨雾与森林的可靠伙伴',tags:['rain','forest']},
+    sketch:{type:'tool',name:'旅行画册',emoji:'🎨',cost:15,desc:'把安静风景画进手账',tags:['quiet','lake']},
+    dogtag:{type:'charm',name:'黑柴挂件',emoji:'🐕‍🦺',cost:12,desc:'小黑在家也能陪着她',tags:['lucky','morning']},
+    compass:{type:'charm',name:'星光罗盘',emoji:'🧭',cost:17,desc:'适合遥远而开阔的地方',tags:['far','mountain']},
+    flower:{type:'charm',name:'干花书签',emoji:'🌼',cost:13,desc:'会被温柔的小店吸引',tags:['quiet','city']}
+  };
+  const typeNames={food:'旅途食物',tool:'随身用品',charm:'纪念小物'};
+  const destinations=[
+    {id:'qingcheng',name:'青城山晨雾',emoji:'⛰️',c1:'#9ab796',c2:'#d9e5bd',tags:['mountain','morning','rain'],time:24,reward:[13,22],note:'山路被薄雾藏起一半。露漩走得很慢，听见竹叶上的水滴一颗颗落下来。',gift:'一片青翠竹叶'},
+    {id:'dujiang',name:'都江堰水声',emoji:'🌊',c1:'#76aeb1',c2:'#ead497',tags:['photo','city','morning'],time:22,reward:[12,20],note:'水声很大，风也很凉。她在桥边站了很久，给手账夹进一张被风吹皱的票根。',gift:'一枚水纹书签'},
+    {id:'emei',name:'峨眉山云海',emoji:'☁️',c1:'#76949b',c2:'#f0d3b0',tags:['mountain','far','rain'],time:34,reward:[18,29],note:'云从脚边漫过去，远处的山只露出一点轮廓。等待日出的时间，比日出本身还要安静。',gift:'一颗云白石子'},
+    {id:'leshan',name:'乐山江风',emoji:'⛵',c1:'#7da6a0',c2:'#e6bd82',tags:['city','warm','photo'],time:26,reward:[14,23],note:'她沿江走到灯亮，买了一小袋热乎乎的点心，最后一块留给了回家后的自己。',gift:'一张小船票'},
+    {id:'qionghai',name:'邛海晚霞',emoji:'🌅',c1:'#e49a78',c2:'#7fa7a5',tags:['lake','quiet','photo'],time:28,reward:[15,25],note:'湖面把晚霞揉成了金色。露漩没急着拍照，先让这一刻在眼睛里停了一会儿。',gift:'一枚晚霞贝壳'},
+    {id:'jiuzhai',name:'九寨彩林',emoji:'🍂',c1:'#d7955e',c2:'#5d8b7a',tags:['forest','rain','far'],time:38,reward:[20,31],note:'树叶像打翻的颜料盘，湖水却安静得没有一条皱纹。她寄回的卡片上只有一句：这里很值得。',gift:'一片红叶标本'},
+    {id:'daocheng',name:'稻城星野',emoji:'🌌',c1:'#334c72',c2:'#b9827b',tags:['far','mountain','lucky'],time:45,reward:[24,36],note:'夜里抬头时，星星多得让人忘记说话。她把愿望写得很小，藏在明信片背面。',gift:'一颗星砂瓶'},
+    {id:'chengdu',name:'成都巷子雨',emoji:'🏮',c1:'#b66f64',c2:'#e7c59b',tags:['city','rain','warm','quiet'],time:18,reward:[10,18],note:'一场小雨把旧巷洗得发亮。她躲进街角小店，喝完一杯热茶，刚好等到雨停。',gift:'一枚茶香邮票'}
+  ];
+  const defaults={leaves:40,stamps:0,inventory:{rice:1,camera:1,dogtag:1},bag:{food:null,tool:null,charm:null},travel:null,returns:null,cards:{},harvestMask:0,harvestAt:0,welcomed:false,trips:0,accelerated:false};
+  let state=load(),tab='home',timer=null,W=0,H=0,dpr=1,t=0,stars=[];
+
+  function load(){try{const v=JSON.parse(localStorage.getItem(SAVE));return v?{...defaults,...v,inventory:{...defaults.inventory,...v.inventory},bag:{...defaults.bag,...v.bag},cards:{...v.cards}}:structuredClone(defaults)}catch(e){return structuredClone(defaults)}}
+  function save(){localStorage.setItem(SAVE,JSON.stringify(state))}
+  function toast(msg){const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1500)}
+  function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+  function item(id){return id?items[id]:null}
+  function dest(id){return destinations.find(d=>d.id===id)}
+
+  function render(){checkTravel();$('leafCount').textContent=state.leaves;$('stampCount').textContent=state.stamps;$('dayText').textContent=state.trips?`已经寄回 ${state.trips} 段旅途故事`:'把寻常日子寄向远方';renderHome();renderBag();renderShop();renderAlbum();save()}
+  function renderHome(){const actions=$('sceneActions');actions.innerHTML='';$('leafLayer').innerHTML='';
+    if(state.returns){const d=dest(state.returns.destId);$('statusTitle').textContent='黄露漩旅行回来啦';$('statusSub').textContent=`她从${d.name}带回了一只鼓鼓的信封`;$('countdown').textContent='NEW';button(actions,'拆开旅途信封','primary',showReturn);button(actions,'先看看手账','',()=>openTab('album'));return}
+    if(state.travel){const d=dest(state.travel.destId),left=state.travel.endAt-Date.now();$('statusTitle').textContent=`黄露漩正在去往${d.name}`;$('statusSub').textContent='小黑守着窗台，等远方寄来新的消息';$('countdown').textContent=fmt(left);button(actions,state.accelerated?'已经送过祝福':'送一句一路平安','',accelerate,state.accelerated);button(actions,'看看旧明信片','',()=>openTab('album'));return}
+    $('statusTitle').textContent='黄露漩正在小屋里';$('statusSub').textContent=Object.values(state.bag).every(Boolean)?'行囊装好了，随时可以出发':'今天也要认真准备下一段旅程';$('countdown').textContent='在家';
+    button(actions,'收集阳台星叶','',spawnLeaves);button(actions,Object.values(state.bag).every(Boolean)?'检查行囊并出发':'整理旅行行囊','primary',()=>openTab('bag'));renderReadyLeaves();}
+  function button(parent,text,cls,fn,disabled=false){const b=document.createElement('button');b.className=`action ${cls}`;b.textContent=text;b.disabled=disabled;b.onclick=fn;parent.appendChild(b)}
+
+  function harvestReady(){return Date.now()-state.harvestAt>30000}
+  function renderReadyLeaves(){if(harvestReady()){state.harvestMask=0;state.harvestAt=Date.now()}if(state.harvestMask===31)return;}
+  function spawnLeaves(){if(state.travel||state.returns)return;if(harvestReady()){state.harvestMask=0;state.harvestAt=Date.now()}const layer=$('leafLayer');layer.innerHTML='';if(state.harvestMask===31){toast(`星叶正在生长，还要 ${fmt(30000-(Date.now()-state.harvestAt))}`);return}
+    const poses=[[17,19],[67,12],[42,38],[76,56],[22,66]];poses.forEach((p,i)=>{if(state.harvestMask&(1<<i))return;const b=document.createElement('button');b.className='starLeaf';b.textContent='🍃';b.style.left=p[0]+'%';b.style.top=p[1]+'%';b.style.animationDelay=(i*.25)+'s';b.onclick=()=>{const n=1+(i%3===0?1:0);state.leaves+=n;state.harvestMask|=(1<<i);if(state.harvestMask===31)state.harvestAt=Date.now();b.remove();$('leafCount').textContent=state.leaves;save();toast(`收下星叶 +${n}`)};layer.appendChild(b)});toast('点一点发光的星叶')}
+
+  function renderBag(){const slots=$('bagSlots');slots.innerHTML=['food','tool','charm'].map(type=>{const id=state.bag[type],it=item(id);return id?`<div class="slot selected" data-remove="${type}"><div class="emoji">${it.emoji}</div><b>${it.name}</b><small>点击取出</small></div>`:`<div class="slot empty"><div><b>＋ ${typeNames[type]}</b><small>还没有选择</small></div></div>`}).join('');slots.querySelectorAll('[data-remove]').forEach(x=>x.onclick=()=>{state.bag[x.dataset.remove]=null;render()});
+    $('inventoryGroups').innerHTML=['food','tool','charm'].map(type=>{const owned=Object.keys(items).filter(id=>items[id].type===type&&(state.inventory[id]||0)>0);return `<div class="sectionTitle"><b>${typeNames[type]}</b><small>点选装入</small></div><div class="cardGrid">${owned.length?owned.map(id=>itemHTML(id,true)).join(''):'<div class="emptyState" style="grid-column:1/-1"><span>🧺</span>还没有这一类物品<br>去杂货铺看看吧</div>'}</div>`}).join('');
+    $('inventoryGroups').querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{const id=b.dataset.pack;state.bag[items[id].type]=id;toast(`${items[id].name}已装进行囊`);render()});const ready=Object.values(state.bag).every(Boolean);$('launchBtn').disabled=!ready||!!state.travel;$('launchBtn').textContent=ready?'背上行囊，出发吧':'行囊还没有装满';}
+  function itemHTML(id,pack){const it=items[id],n=state.inventory[id]||0,chosen=state.bag[it.type]===id;return `<div class="itemCard"><span class="owned">拥有 ${n}</span><div class="emoji">${it.emoji}</div><b>${it.name}</b><p>${it.desc}</p><button class="${pack?'use':''}" ${chosen?'disabled':''} data-${pack?'pack':'buy'}="${id}">${chosen?'已装入':pack?'装进行囊':`🍃 ${it.cost} · 购买`}</button></div>`}
+  function renderShop(){$('shopGrid').innerHTML=Object.keys(items).map(id=>itemHTML(id,false)).join('');$('shopGrid').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy))}
+  function buy(id){const it=items[id];if(state.leaves<it.cost)return toast('星叶还不够，再去阳台找找吧');state.leaves-=it.cost;state.inventory[id]=(state.inventory[id]||0)+1;toast(`买到了${it.name}`);render()}
+
+  function renderAlbum(){const got=Object.keys(state.cards).length;$('albumLead').textContent=`已经收集 ${got}/${destinations.length} 张明信片 · 共完成 ${state.trips} 次旅行`;$('postGrid').innerHTML=destinations.map(d=>{const n=state.cards[d.id]||0;return `<button class="postcard ${n?'':'locked'}" data-card="${d.id}" style="--c1:${d.c1};--c2:${d.c2}"><div class="postPic">${n?d.emoji:'？'}</div><div class="postInfo"><b>${n?d.name:'尚未抵达'}</b><small>${n?`到访 ${n} 次`:'等待远方来信'}</small></div>${n?'<div class="stampBadge">旅印</div>':''}</button>`}).join('');$('postGrid').querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{const d=dest(b.dataset.card);if(state.cards[d.id])showCard(d)})}
+  function showCard(d){showModal(`<div class="resultPhoto" style="--c1:${d.c1};--c2:${d.c2}">${d.emoji}</div><h2>${d.name}</h2><p>${d.note}</p><div class="rewards"><span class="reward">纪念物 · ${d.gift}</span><span class="reward">到访 ${state.cards[d.id]} 次</span></div><div class="modalButtons"><button class="yes" data-close>收好明信片</button></div>`)}
+
+  function chooseDestination(){const packed=Object.values(state.bag).map(item),scores=destinations.map(d=>({d,score:1+d.tags.reduce((n,tag)=>n+packed.reduce((m,it)=>m+(it.tags.includes(tag)?2:0),0),0)+Math.random()*4}));scores.sort((a,b)=>b.score-a.score);return Math.random()<.72?scores[0].d:scores[Math.floor(Math.random()*Math.min(3,scores.length))].d}
+  function launch(){if(!Object.values(state.bag).every(Boolean))return;const d=chooseDestination(),packed={...state.bag};Object.values(packed).forEach(id=>{state.inventory[id]--;if(state.inventory[id]<=0)delete state.inventory[id]});state.bag={food:null,tool:null,charm:null};state.travel={destId:d.id,startedAt:Date.now(),endAt:Date.now()+d.time*1000,packed};state.accelerated=false;openTab('home');toast('露漩背上行囊出发啦');render();startTimer()}
+  function accelerate(){if(!state.travel||state.accelerated)return;state.travel.endAt=Math.max(Date.now()+3000,state.travel.endAt-7000);state.accelerated=true;toast('祝福送到了，旅程缩短 7 秒');render()}
+  function checkTravel(){if(state.travel&&Date.now()>=state.travel.endAt){state.returns=state.travel;state.travel=null;state.accelerated=false}}
+  function startTimer(){clearInterval(timer);timer=setInterval(()=>{checkTravel();if(state.travel){$('countdown').textContent=fmt(state.travel.endAt-Date.now())}else{clearInterval(timer);render();if(state.returns)toast('叮咚！远方的信到了')}},500)}
+  function showReturn(){const tr=state.returns,d=dest(tr.destId),amount=Math.floor(d.reward[0]+Math.random()*(d.reward[1]-d.reward[0]+1));state.leaves+=amount;state.stamps++;state.trips++;state.cards[d.id]=(state.cards[d.id]||0)+1;state.returns=null;showModal(`<div class="resultPhoto" style="--c1:${d.c1};--c2:${d.c2}">${d.emoji}</div><h2>来自${d.name}的信</h2><p>${d.note}</p><div class="rewards"><span class="reward">🍃 星叶 +${amount}</span><span class="reward">✉️ 旅印 +1</span><span class="reward">🎁 ${d.gift}</span></div><div class="modalButtons"><button class="yes" data-close>贴进旅行手账</button></div>`);render()}
+
+  function showModal(html){$('modalCard').innerHTML=html;$('modal').classList.remove('hidden');$('modalCard').querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$('modal').classList.add('hidden');render()})}
+  function openTab(which){tab=which;document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===which));if(which!=='home')$(`${which}Panel`).classList.add('show');render()}
+  document.querySelectorAll('.navBtn').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));$('launchBtn').onclick=()=>showModal(`<h2>现在出发吗？</h2><p>目的地会根据行囊里的物品悄悄决定。旅途中可以关闭页面，露漩回来时会把礼物和明信片带回小屋。</p><div class="modalButtons"><button data-close>再检查一下</button><button class="yes" id="goNow">确认出发</button></div>`);
+  $('modalCard').addEventListener('click',e=>{if(e.target.id==='goNow'){$('modal').classList.add('hidden');launch()}});$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')};
+  $('welcomeBtn').onclick=()=>{state.welcomed=true;$('welcome').classList.add('hidden');save();spawnLeaves()};if(state.welcomed)$('welcome').classList.add('hidden');
+
+  const canvas=$('roomCanvas'),ctx=canvas.getContext('2d');
+  function resize(){const r=canvas.parentElement.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,3);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:20},()=>({x:Math.random()*W,y:Math.random()*H,s:1+Math.random()*2,p:Math.random()*6}))}
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+  function drawRoom(){const away=!!state.travel,returned=!!state.returns;let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,away?'#7999a2':'#efd1ad');g.addColorStop(1,away?'#d8b884':'#c7d0ae');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    if(away){ctx.fillStyle='#f4d47c';ctx.beginPath();ctx.arc(W*.78,H*.2,35,0,7);ctx.fill();ctx.fillStyle='#607c72';ctx.beginPath();ctx.moveTo(0,H*.58);ctx.quadraticCurveTo(W*.22,H*.24,W*.48,H*.6);ctx.quadraticCurveTo(W*.7,H*.33,W,H*.57);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();ctx.fillStyle='#e5d0a4';ctx.beginPath();ctx.moveTo(W*.4,H);ctx.quadraticCurveTo(W*.56,H*.66,W*.51,H*.46);ctx.quadraticCurveTo(W*.67,H*.7,W*.74,H);ctx.fill();stars.forEach(s=>{ctx.globalAlpha=.35+.3*Math.sin(t+s.p);ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y,s.s,s.s)});ctx.globalAlpha=1;drawGirl(W*.55,H*.62,true);return}
+    ctx.fillStyle='#fff2df';ctx.fillRect(0,0,W,H*.72);ctx.fillStyle='#bdd0b1';ctx.fillRect(0,H*.72,W,H*.28);ctx.fillStyle='#a97554';rr(W*.08,H*.18,W*.38,H*.34,14);ctx.fillStyle='#9ec4c2';ctx.fillRect(W*.11,H*.21,W*.32,H*.28);ctx.strokeStyle='#fff8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(W*.27,H*.21);ctx.lineTo(W*.27,H*.49);ctx.moveTo(W*.11,H*.35);ctx.lineTo(W*.43,H*.35);ctx.stroke();ctx.fillStyle='#855c46';rr(W*.62,H*.5,W*.31,18,8);ctx.fillRect(W*.67,H*.5,8,H*.22);ctx.fillRect(W*.86,H*.5,8,H*.22);ctx.fillStyle='#e8c36c';ctx.beginPath();ctx.arc(W*.75,H*.46,12,0,7);ctx.fill();ctx.fillStyle='#779270';for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(W*.75+(i-2)*7,H*.43-Math.abs(i-2)*4,8,16,(i-2)*.35,0,7);ctx.fill()}ctx.fillStyle='#b78567';rr(W*.12,H*.73,W*.42,H*.1,14);drawGirl(W*.51,H*.62,false);drawDog(W*.72,H*.72);if(returned){ctx.fillStyle='#fff6df';rr(W*.63,H*.61,52,39,7);ctx.strokeStyle='#c96f58';ctx.lineWidth=2;ctx.strokeRect(W*.65,H*.63,18,14)}}
+  function drawGirl(x,y,bag){ctx.save();ctx.translate(x,y+Math.sin(t*2)*2);ctx.fillStyle='#2d3c37';ctx.strokeStyle='#2d3c37';ctx.lineCap='round';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-9,42);ctx.lineTo(-12,76);ctx.moveTo(9,42);ctx.lineTo(12,76);ctx.stroke();ctx.fillStyle='#d66f61';rr(-25,-5,50,54,16);if(bag){ctx.fillStyle='#7a906d';rr(15,4,23,35,8)}ctx.fillStyle='#f0c2a3';ctx.beginPath();ctx.arc(0,-30,23,0,7);ctx.fill();ctx.fillStyle='#3a302c';ctx.beginPath();ctx.arc(0,-35,24,Math.PI,7);ctx.fill();ctx.beginPath();ctx.arc(-19,-27,11,0,7);ctx.fill();ctx.fillStyle='#332c2a';ctx.beginPath();ctx.arc(7,-31,2,0,7);ctx.fill();ctx.strokeStyle='#a75b54';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(7,-23,6,.1,1.3);ctx.stroke();ctx.fillStyle='#fff';ctx.font='800 11px sans-serif';ctx.textAlign='center';ctx.fillText('黄露漩',0,-63);ctx.restore()}
+  function drawDog(x,y){ctx.save();ctx.translate(x,y+Math.sin(t*3)*1.5);ctx.fillStyle='#292827';ctx.beginPath();ctx.ellipse(0,8,27,18,0,0,7);ctx.arc(20,-5,15,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(11,-15);ctx.lineTo(16,-31);ctx.lineTo(24,-16);ctx.moveTo(25,-16);ctx.lineTo(33,-29);ctx.lineTo(35,-10);ctx.fill();ctx.strokeStyle='#292827';ctx.lineWidth=6;ctx.beginPath();ctx.arc(-23,0,15,2.5,5.4);ctx.stroke();ctx.fillStyle='#d19a66';ctx.beginPath();ctx.arc(24,0,5,0,7);ctx.fill();ctx.restore()}
+  function loop(ts){t=ts/1000;drawRoom();requestAnimationFrame(loop)}
+  addEventListener('resize',resize);resize();render();if(state.travel)startTimer();requestAnimationFrame(loop);
+  const previewTab=new URLSearchParams(location.search).get('tab');if(['home','bag','shop','album'].includes(previewTab)){$('welcome').style.display='none';document.querySelectorAll('.panel').forEach(p=>p.style.transition='none');openTab(previewTab)}
+})();
+</script>
+</body>
+</html>
